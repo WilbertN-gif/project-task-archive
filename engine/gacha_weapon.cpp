@@ -6,6 +6,8 @@
 //           <RARITY> <featured>                          (one line per pull, e.g. "SSR 1", "SR 0", "R 0")
 //
 // 5* -> SSR, 4* -> SR, 3* -> R. Python picks the actual item from the rarity/featured flag.
+#include <chrono>
+#include <cstdint>
 #include <iostream>
 #include <random>
 #include <string>
@@ -25,7 +27,17 @@ const int FEATURED_CHANCE = 50;      // % chance an SSR is the Rate-Up item (old
 const int SOFT_STEPS = HARD_PITY - SOFT_START;   // 15
 
 // ---- random numbers (same method as the old seed5()) ----
-std::mt19937 mt{std::random_device{}()};   // random_device: a new process per call must not repeat results
+// Seeding: mix several sources. On some Windows/MinGW builds std::random_device is NOT random
+// (same value every run), and every Python call is a new process, so rely on more than one source.
+std::mt19937 makeRng() {
+    std::random_device rd;
+    unsigned long long t = (unsigned long long)std::chrono::high_resolution_clock::now().time_since_epoch().count();
+    unsigned long long a = (unsigned long long)(std::uintptr_t)&rd;   // stack address (varies with ASLR)
+    std::seed_seq seq{(unsigned)rd(), (unsigned)rd(), (unsigned)rd(), (unsigned)rd(),
+                      (unsigned)t, (unsigned)(t >> 32), (unsigned)a, (unsigned)(a >> 32)};
+    return std::mt19937(seq);
+}
+std::mt19937 mt = makeRng();   // random_device: a new process per call must not repeat results
 
 unsigned int seed5() {
     unsigned int seed;
@@ -74,7 +86,9 @@ Result pullOnce(State& s) {
 int main() {
     State s;
     int count, guaranteed;
-    if (!(cin >> s.pity >> s.pitySR >> guaranteed >> count) || count < 1 || count > 1000000) {
+    if (!(cin >> s.pity >> s.pitySR >> guaranteed >> count) ||
+        s.pity < 0 || s.pity >= HARD_PITY || s.pitySR < 0 || s.pitySR >= SR_PITY ||
+        (guaranteed != 0 && guaranteed != 1) || count < 1 || count > 1000000) {
         std::cerr << "bad input\n";
         return 1;
     }
