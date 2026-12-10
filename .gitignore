@@ -4,3 +4,4 @@ engine/gacha_weapon
 __pycache__/
 engine/data/
 terminal_only/todos_logic/data
+terminal_only/gacha_engine/data
