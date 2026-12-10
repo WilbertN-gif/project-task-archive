@@ -32,7 +32,19 @@ ALLOWED_COUNTS = (1, 10)
 TICKET_COST = 1        # tickets per single pull
 MAX_GRANT = 1000       # max tickets per grant_tickets() call (guards against typos like 10**9)
 
-
+def _ensure_built(cfg):
+    exe = BASE / (cfg["exe"] + EXE_SUFFIX)
+    if exe.exists():
+        return exe
+    src = BASE / (cfg["exe"] + ".cpp")
+    try:
+        proc = subprocess.run(["g++", "-O2", "-o", str(exe), str(src)],
+                              capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired):
+        raise GachaError("engine not built and g++ is not available")
+    if proc.returncode != 0:
+        raise GachaError(f"engine build failed: {proc.stderr.strip()[:200]}")
+    return exe
 # ----------------------------------------------------------------------------
 # Catalog: 15 SSR / 10 SR / 5 R per type. Replace the placeholders with your
 # real item ids (keep them stable: they are the keys in the saved inventory).
@@ -135,7 +147,7 @@ def _run_engine(banner, state, count):
     cfg = BANNERS[banner]
     fields = list(cfg["fields"])
     stdin = " ".join(str(state[f]) for f in fields) + f" {count}\n"
-    exe = BASE / (cfg["exe"] + EXE_SUFFIX)
+    exe = _ensure_built(cfg)
     try:
         proc = subprocess.run([str(exe)], input=stdin, capture_output=True, text=True, timeout=10)
     except (OSError, subprocess.TimeoutExpired) as e:
