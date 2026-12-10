@@ -1,0 +1,5 @@
+engine/gacha_char
+engine/gacha_weapon
+*.exe
+__pycache__/
+engine/data/
