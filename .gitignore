@@ -1,7 +1,12 @@
+# runtime data (players.json, todos.json)
+data/
+ 
+# compiled gacha engines (Windows .exe, Linux/macOS no extension)
+*.exe
+terminal_only/gacha/gacha_char
+terminal_only/gacha/gacha_weapon
 engine/gacha_char
 engine/gacha_weapon
-*.exe
+ 
 __pycache__/
-engine/data/
-terminal_only/todos_logic/data
-terminal_only/gacha_engine/data
+ 
