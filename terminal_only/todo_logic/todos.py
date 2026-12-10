@@ -1,7 +1,4 @@
 """todos.py - logika to-do list (add, complete, delete, list).
-
-Data disimpan di todos.json (milik bagian to-do, jangan dicampur dengan players.json).
-Saat to-do diselesaikan, tiket gacha diberikan lewat grant_tickets() satu kali saja.
 """
 
 import json
@@ -26,7 +23,10 @@ except ImportError:
 
 BANNERS = ("character", "weapon")
 
-TODO_FILE = "todos.json"
+# Folder data/ berada di sebelah todos.py (dibuat otomatis kalau belum ada),
+# jadi lokasinya tetap sama walaupun program dijalankan dari folder lain.
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+TODO_FILE = os.path.join(DATA_DIR, "todos.json")
 
 # Prioritas -> jumlah tiket reward
 REWARDS = {"low": 1, "medium": 2, "high": 3}
@@ -55,6 +55,7 @@ def _load():
 
 def _save(data):
     # Tulis ke file sementara dulu, lalu ganti: mencegah file rusak kalau crash.
+    os.makedirs(DATA_DIR, exist_ok=True)
     tmp = TODO_FILE + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
