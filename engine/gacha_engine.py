@@ -11,8 +11,8 @@ Compile the engines next to this file first:
  
 What the engines print, and what this module turns it into:
     "SSR 1"  -> the banner's rate-up item
-    "SSR 0"  -> one of the OTHER 14 SSR items (uniform)
-    "SR 0"   -> one of the 10 SR items (uniform)
+    "SSR 0"  -> one of the OTHER 4 SSR items (uniform)
+    "SR 0"   -> one of the 5 SR items (uniform)
     "R 0"    -> one of the 5 R items (uniform)
 """
 import json
@@ -166,9 +166,9 @@ def _resolve(banner, rarity, featured, top):
     """Turn ("SSR", True) into an actual item. `top` = the rate-up item the player chose."""
     pool = CATALOG[banner]
     if rarity == "SSR":
-        item = top if featured else secrets.choice([i for i in pool["SSR"] if i != top])   # the other 14
+        item = top if featured else secrets.choice([i for i in pool["SSR"] if i != top])   # the other 4
     else:
-        item = secrets.choice(pool[rarity])                                                 # 10 SR / 5 R
+        item = secrets.choice(pool[rarity])                                                 # 5 SR / 5 R
     return {"rarity": rarity, "item": item, "featured": featured}
  
  
