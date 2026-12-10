@@ -33,6 +33,7 @@ TICKET_COST = 1        # tickets per single pull
 MAX_GRANT = 1000       # max tickets per grant_tickets() call (guards against typos like 10**9)
 
 def _ensure_built(cfg):
+
     exe = BASE / (cfg["exe"] + EXE_SUFFIX)
     if exe.exists():
         return exe
